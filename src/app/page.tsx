@@ -1,69 +1,387 @@
-import Image from "next/image";
+import Link from 'next/link';
+import { getScoutingRepository } from '@/lib/data/repository';
+import { QuickMatchupSelector } from '@/components/scouting/QuickMatchupSelector';
+import { InstantSearch } from '@/components/scouting/InstantSearch';
+import { ArchetypeBadge } from '@/components/scouting/ArchetypeBadge';
 
-export default function Home() {
+export const dynamic = 'force-dynamic';
+
+export default async function HomePage() {
+  const repo = getScoutingRepository();
+  const data = await repo.getHomeOverview();
+  const teamOptions = data.standings.map((t) => ({
+    equipo: t.equipo,
+    slug: t.slug,
+  }));
+
   return (
-    <div className="flex flex-col flex-1 items-center justify-center bg-zinc-50 font-sans dark:bg-black">
-      <main className="flex flex-1 w-full max-w-3xl flex-col items-center justify-between py-32 px-16 bg-white dark:bg-black sm:items-start">
-        <Image
-          className="dark:invert h-5 w-[100px]"
-          src="/next.svg"
-          alt="Next.js logo"
-          width={100}
-          height={20}
-          priority
-        />
-        <div className="flex flex-col items-center gap-6 text-center sm:items-start sm:text-left">
-          <h1 className="max-w-xs text-3xl font-semibold leading-10 tracking-tight text-black dark:text-zinc-50">
-            To get started, edit the{" "}
-            <code className="rounded bg-black/[.06] px-1.5 py-0.5 font-mono text-[0.9em] dark:bg-white/[.08]">
-              page.tsx
-            </code>{" "}
-            file.
-          </h1>
-          <p className="max-w-md text-lg leading-8 text-zinc-600 dark:text-zinc-400">
-            Looking for a starting point or more instructions? Head over to{" "}
-            <a
-              href="https://vercel.com/templates?framework=next.js&utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Templates
-            </a>{" "}
-            or the{" "}
-            <a
-              href="https://nextjs.org/learn?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Learning
-            </a>{" "}
-            center.
-          </p>
+    <div className="space-y-5">
+      {/* Header Ejecutivo */}
+      <section className="sheet-card p-4 sm:p-5">
+        <div className="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
+          <div>
+            <div className="inline-flex items-center gap-2 rounded-full bg-[var(--accent-soft)] px-2.5 py-0.5 text-[11px] font-bold uppercase tracking-wide text-[var(--accent)]">
+              Temporada 2026/2027
+            </div>
+            <h1 className="mt-2 text-xl font-extrabold tracking-tight text-[var(--ink)] sm:text-3xl">
+              Panorama LUB · Scouting Colectivo e Individual
+            </h1>
+            <p className="mt-1 text-xs sm:text-sm text-[var(--mute)] tabular-nums">
+              {data.totalGames} partidos analizados · {data.totalShots.toLocaleString('es-UY')} tiros zonificados · {data.totalPbp.toLocaleString('es-UY')} eventos jugada a jugada
+            </p>
+          </div>
+          <div className="w-full lg:w-80">
+            <InstantSearch items={data.searchItems} />
+          </div>
         </div>
-        <div className="flex flex-col gap-4 text-base font-medium sm:flex-row">
-          <a
-            className="flex h-12 w-full items-center justify-center gap-2 rounded-full bg-foreground px-5 text-background transition-colors hover:bg-[#383838] dark:hover:bg-[#ccc] md:w-[158px]"
-            href="https://vercel.com/new?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            <Image
-              className="dark:invert h-[14px] w-4"
-              src="/vercel.svg"
-              alt="Vercel logomark"
-              width={16}
-              height={14}
-            />
-            Deploy Now
-          </a>
-          <a
-            className="flex h-12 w-full items-center justify-center rounded-full border border-solid border-black/[.08] px-5 transition-colors hover:border-transparent hover:bg-black/[.04] dark:border-white/[.145] dark:hover:bg-[#1a1a1a] md:w-[158px]"
-            href="https://nextjs.org/docs?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            Documentation
-          </a>
+
+        <div className="mt-4 border-t border-[var(--hair)] pt-4">
+          <div className="mb-2 text-xs font-bold uppercase tracking-wide text-[var(--mute)]">
+            Matchup Pre-Partido rápido
+          </div>
+          <QuickMatchupSelector teams={teamOptions} />
         </div>
-      </main>
+      </section>
+
+      {/* Tabla de Posiciones (Tarjetas en móvil, Tabla sticky en tablet/desktop) */}
+      <section className="sheet-card overflow-hidden">
+        <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[var(--hair)] px-4 py-3">
+          <h2 className="text-sm font-bold uppercase tracking-wide text-[var(--ink)]">
+            Tabla de Posiciones y Eficiencia
+          </h2>
+          <span className="hidden sm:inline text-[11px] text-[var(--mute)]">
+            Ordenada por récord deportivo · Clic en un equipo para ver su ficha
+          </span>
+        </div>
+
+        {/* Vista Tarjetas solo en móvil (< md) */}
+        <div className="divide-y divide-[var(--hair)] md:hidden">
+          {data.standings.map((row, idx) => (
+            <Link
+              key={row.slug}
+              href={`/equipos/${row.slug}`}
+              className="block p-3.5 active:bg-[var(--bg-subtle)]"
+            >
+              <div className="flex items-center justify-between gap-2">
+                <div className="flex items-center gap-2 min-w-0">
+                  <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-md bg-[var(--bg-page)] text-xs font-extrabold tabular-nums text-[var(--ink-2)]">
+                    {idx + 1}
+                  </span>
+                  <div className="min-w-0">
+                    <div className="truncate text-sm font-extrabold text-[var(--ink)]">
+                      {row.equipo}
+                    </div>
+                    <div className="flex items-center gap-1.5 text-[11px] text-[var(--mute)] tabular-nums">
+                      <span className="font-semibold text-[var(--ink-2)]">
+                        {row.pg}-{row.pp}
+                      </span>
+                      <span>·</span>
+                      <span>{row.ptsDeportivos} pts</span>
+                      {row.sancion !== 0 && (
+                        <span className="rounded bg-amber-100 px-1 py-0 text-[10px] font-bold text-amber-800">
+                          {row.sancion} ({row.ptsAjustados})
+                        </span>
+                      )}
+                    </div>
+                  </div>
+                </div>
+
+                <div className="text-right shrink-0">
+                  <div
+                    className={`text-sm font-extrabold tabular-nums ${
+                      row.netRtg > 0
+                        ? 'text-[#0F766E]'
+                        : row.netRtg < 0
+                          ? 'text-[#B91C1C]'
+                          : 'text-[var(--mute)]'
+                    }`}
+                  >
+                    {row.netRtg > 0 ? '+' : ''}
+                    {row.netRtg.toFixed(1)}
+                  </div>
+                  <div className="text-[10px] font-semibold uppercase text-[var(--mute)]">
+                    NetRtg
+                  </div>
+                </div>
+              </div>
+
+              <div className="mt-2.5 flex items-center justify-between gap-2 text-[11px] tabular-nums">
+                <div className="flex items-center gap-3 text-[var(--ink-2)]">
+                  <span>
+                    O <strong className="text-[var(--ink)]">{row.ortg.toFixed(1)}</strong>
+                  </span>
+                  <span>
+                    D <strong className="text-[var(--ink)]">{row.drtg.toFixed(1)}</strong>
+                  </span>
+                  <span>
+                    eFG <strong className="text-[var(--ink)]">{row.efgPct.toFixed(1)}%</strong>
+                  </span>
+                </div>
+                <div className="inline-flex gap-0.5">
+                  {row.l5Results.map((res, i) => (
+                    <span
+                      key={i}
+                      className={`inline-flex h-4 w-4 items-center justify-center rounded text-[9px] font-bold ${
+                        res === 'V'
+                          ? 'bg-[#CCFBF1] text-[#0F766E]'
+                          : 'bg-[#FEE2E2] text-[#B91C1C]'
+                      }`}
+                    >
+                      {res}
+                    </span>
+                  ))}
+                </div>
+              </div>
+            </Link>
+          ))}
+        </div>
+
+        {/* Vista Tabla en tablet y desktop (md+) */}
+        <div className="hidden md:block overflow-x-auto">
+          <table className="w-full border-collapse text-left text-xs sm:text-sm">
+            <thead className="bg-[var(--bg-subtle)] text-[11px] font-bold uppercase tracking-wide text-[var(--mute)]">
+              <tr className="border-b border-[var(--hair)]">
+                <th className="sticky-col px-3 py-2.5 text-center w-10">#</th>
+                <th className="px-3 py-2.5">Equipo</th>
+                <th className="px-2.5 py-2.5 text-right">PJ</th>
+                <th className="px-2.5 py-2.5 text-right">PG-PP</th>
+                <th className="px-2.5 py-2.5 text-right">PTS*</th>
+                <th className="px-2.5 py-2.5 text-right">Pace</th>
+                <th className="px-2.5 py-2.5 text-right">ORtg</th>
+                <th className="px-2.5 py-2.5 text-right">DRtg</th>
+                <th className="px-2.5 py-2.5 text-right">NetRtg</th>
+                <th className="px-2.5 py-2.5 text-right">eFG%</th>
+                <th className="px-2.5 py-2.5 text-right">L5</th>
+                <th className="px-3 py-2.5 text-right">Acciones</th>
+              </tr>
+            </thead>
+            <tbody className="divide-y divide-[var(--hair)]">
+              {data.standings.map((row, idx) => (
+                <tr key={row.slug}>
+                  <td className="sticky-col px-3 py-2.5 text-center font-bold tabular-nums text-[var(--mute)]">
+                    {idx + 1}
+                  </td>
+                  <td className="px-3 py-2.5 font-bold text-[var(--ink)] whitespace-nowrap">
+                    <Link
+                      href={`/equipos/${row.slug}`}
+                      className="hover:text-[var(--accent)] hover:underline"
+                    >
+                      {row.equipo}
+                    </Link>
+                    {row.sancion !== 0 && (
+                      <span
+                        title="Quita administrativa FUBB"
+                        className="ml-1.5 rounded bg-amber-100 px-1.5 py-0.5 text-[10px] font-bold text-amber-800 tabular-nums"
+                      >
+                        {row.sancion} pts
+                      </span>
+                    )}
+                  </td>
+                  <td className="px-2.5 py-2.5 text-right tabular-nums text-[var(--ink-2)]">
+                    {row.pj}
+                  </td>
+                  <td className="px-2.5 py-2.5 text-right font-semibold tabular-nums">
+                    {row.pg}-{row.pp}
+                  </td>
+                  <td className="px-2.5 py-2.5 text-right tabular-nums">
+                    <span className="font-bold text-[var(--ink)]">
+                      {row.ptsDeportivos}
+                    </span>
+                    {row.sancion !== 0 && (
+                      <span className="ml-1 text-[10px] text-amber-700">
+                        ({row.ptsAjustados})
+                      </span>
+                    )}
+                  </td>
+                  <td className="px-2.5 py-2.5 text-right tabular-nums text-[var(--ink-2)]">
+                    {row.pace.toFixed(1)}
+                  </td>
+                  <td className="px-2.5 py-2.5 text-right tabular-nums text-[var(--ink-2)]">
+                    {row.ortg.toFixed(1)}
+                  </td>
+                  <td className="px-2.5 py-2.5 text-right tabular-nums text-[var(--ink-2)]">
+                    {row.drtg.toFixed(1)}
+                  </td>
+                  <td
+                    className={`px-2.5 py-2.5 text-right font-bold tabular-nums ${
+                      row.netRtg > 0
+                        ? 'text-[#0F766E]'
+                        : row.netRtg < 0
+                          ? 'text-[#B91C1C]'
+                          : 'text-[var(--mute)]'
+                    }`}
+                  >
+                    {row.netRtg > 0 ? '+' : ''}
+                    {row.netRtg.toFixed(1)}
+                  </td>
+                  <td className="px-2.5 py-2.5 text-right tabular-nums text-[var(--ink-2)]">
+                    {row.efgPct.toFixed(1)}%
+                  </td>
+                  <td className="px-2.5 py-2.5 text-right">
+                    <div className="inline-flex gap-0.5">
+                      {row.l5Results.map((res, i) => (
+                        <span
+                          key={i}
+                          className={`inline-flex h-4 w-4 items-center justify-center rounded text-[9px] font-bold ${
+                            res === 'V'
+                              ? 'bg-[#CCFBF1] text-[#0F766E]'
+                              : 'bg-[#FEE2E2] text-[#B91C1C]'
+                          }`}
+                        >
+                          {res}
+                        </span>
+                      ))}
+                    </div>
+                  </td>
+                  <td className="px-3 py-2.5 text-right whitespace-nowrap">
+                    <Link
+                      href={`/equipos/${row.slug}`}
+                      className="rounded-md border border-[var(--hair)] px-2.5 py-1 text-[11px] font-semibold text-[var(--accent)] hover:border-[var(--accent)] hover:bg-[var(--accent-soft)]"
+                    >
+                      Ficha
+                    </Link>
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+
+        <div className="border-t border-[var(--hair)] bg-[var(--bg-subtle)] px-4 py-2 text-[11px] text-[var(--mute)]">
+          * <strong>Sanciones administrativas FUBB:</strong> récord deportivo y puntaje ajustado entre paréntesis (<strong>AGUADA -2</strong>, <strong>LARRAÑAGA -3</strong>).
+        </div>
+      </section>
+
+      {/* Líderes de la Liga */}
+      <section className="space-y-3">
+        <div className="flex items-center justify-between">
+          <h2 className="text-sm font-bold uppercase tracking-wide text-[var(--ink)]">
+            Líderes LUB 26/27
+          </h2>
+          <Link
+            href="/jugadores"
+            className="text-xs font-bold text-[var(--accent)] hover:underline"
+          >
+            Ver todos los jugadores →
+          </Link>
+        </div>
+
+        <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
+          <div className="sheet-card overflow-hidden">
+            <div className="border-b border-[var(--hair)] px-4 py-2.5">
+              <h3 className="text-xs font-bold uppercase tracking-wide text-[var(--ink)]">
+                Top Valoración (EFF / PJ)
+              </h3>
+              <p className="text-[11px] text-[var(--mute)]">Muestra mínima: 5 PJ · 75 MIN</p>
+            </div>
+            <ul className="divide-y divide-[var(--hair)]">
+              {data.topEfficiency.map((p, i) => (
+                <li key={p.slug}>
+                  <Link
+                    href={`/jugadores/${p.slug}`}
+                    className="flex items-center justify-between gap-2 px-4 py-2.5 hover:bg-[var(--bg-subtle)] active:bg-[var(--bg-page)]"
+                  >
+                    <div className="min-w-0">
+                      <div className="flex items-center gap-1.5">
+                        <span className="text-xs font-bold text-[var(--mute)] tabular-nums">
+                          {i + 1}.
+                        </span>
+                        <span className="truncate text-sm font-semibold text-[var(--ink)]">
+                          {p.jugador}
+                        </span>
+                      </div>
+                      <div className="mt-0.5 flex flex-wrap items-center gap-1.5 text-[11px] text-[var(--mute)]">
+                        <span>{p.equipo}</span>
+                        <ArchetypeBadge archetype={p.archetype} compact />
+                      </div>
+                    </div>
+                    <span className="text-sm font-extrabold tabular-nums text-[var(--accent)] shrink-0">
+                      {p.effPj.toFixed(1)}
+                    </span>
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          </div>
+
+          <div className="sheet-card overflow-hidden">
+            <div className="border-b border-[var(--hair)] px-4 py-2.5">
+              <h3 className="text-xs font-bold uppercase tracking-wide text-[var(--ink)]">
+                Top Shot Making (ΔFG% vs xFG%)
+              </h3>
+              <p className="text-[11px] text-[var(--mute)]">Mínimo 40 tiros zonificados</p>
+            </div>
+            <ul className="divide-y divide-[var(--hair)]">
+              {data.topShotMaking.map((p, i) => (
+                <li key={p.slug}>
+                  <Link
+                    href={`/jugadores/${p.slug}`}
+                    className="flex items-center justify-between gap-2 px-4 py-2.5 hover:bg-[var(--bg-subtle)] active:bg-[var(--bg-page)]"
+                  >
+                    <div className="min-w-0">
+                      <div className="flex items-center gap-1.5">
+                        <span className="text-xs font-bold text-[var(--mute)] tabular-nums">
+                          {i + 1}.
+                        </span>
+                        <span className="truncate text-sm font-semibold text-[var(--ink)]">
+                          {p.jugador}
+                        </span>
+                      </div>
+                      <div className="mt-0.5 text-[11px] text-[var(--mute)] tabular-nums">
+                        {p.equipo} · {p.shotQuality?.fgPct.toFixed(1)}% vs esp. {p.shotQuality?.xFgPct.toFixed(1)}%
+                      </div>
+                    </div>
+                    <span className="text-sm font-extrabold tabular-nums text-[#0F766E] shrink-0">
+                      +{(p.shotQuality?.shotMakingFg ?? 0).toFixed(1)}
+                    </span>
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          </div>
+
+          <div className="sheet-card overflow-hidden md:col-span-2 lg:col-span-1">
+            <div className="border-b border-[var(--hair)] px-4 py-2.5">
+              <h3 className="text-xs font-bold uppercase tracking-wide text-[var(--ink)]">
+                Impacto On/Off (ΔNetRtg sin GT)
+              </h3>
+              <p className="text-[11px] text-[var(--mute)]">Mínimo 100 pos. On y 100 pos. Off</p>
+            </div>
+            <ul className="divide-y divide-[var(--hair)]">
+              {data.topOnOff.map((p, i) => (
+                <li key={p.slug}>
+                  <Link
+                    href={`/jugadores/${p.slug}`}
+                    className="flex items-center justify-between gap-2 px-4 py-2.5 hover:bg-[var(--bg-subtle)] active:bg-[var(--bg-page)]"
+                  >
+                    <div className="min-w-0">
+                      <div className="flex items-center gap-1.5">
+                        <span className="text-xs font-bold text-[var(--mute)] tabular-nums">
+                          {i + 1}.
+                        </span>
+                        <span className="truncate text-sm font-semibold text-[var(--ink)]">
+                          {p.jugador}
+                        </span>
+                      </div>
+                      <div className="mt-0.5 text-[11px] text-[var(--mute)] tabular-nums">
+                        {p.equipo} · On {p.onOff?.possOn.toFixed(0)} / Off {p.onOff?.possOff.toFixed(0)} pos.
+                      </div>
+                    </div>
+                    <span
+                      className={`text-sm font-extrabold tabular-nums shrink-0 ${
+                        (p.onOff?.deltaNetRtg ?? 0) >= 0 ? 'text-[#0F766E]' : 'text-[#B91C1C]'
+                      }`}
+                    >
+                      {(p.onOff?.deltaNetRtg ?? 0) > 0 ? '+' : ''}
+                      {(p.onOff?.deltaNetRtg ?? 0).toFixed(1)}
+                    </span>
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          </div>
+        </div>
+      </section>
     </div>
   );
 }

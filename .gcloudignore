@@ -1,0 +1,10 @@
+.git/
+.gitignore
+.env.local
+.env*.local
+*.log
+node_modules/
+.next/cache/
+docs/referencia/scripts/
+docs/referencia/skill/
+docs/referencia/datos/raw_json_muestra/

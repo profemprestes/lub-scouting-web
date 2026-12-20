@@ -1,26 +1,113 @@
 @import "tailwindcss";
 
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  --bg-page: #F1F5F9;
+  --bg-sheet: #FFFFFF;
+  --bg-subtle: #F8FAFC;
+  --ink: #0F172A;
+  --ink-2: #334155;
+  --mute: #64748B;
+  --hair: #DCE2EA;
+
+  --accent: #0F3578;
+  --accent-soft: #EFF6FF;
+  --rival: #B91C1C;
+  --rival-soft: #FEF2F2;
+
+  /* Escala divergente de percentiles 0–99 (daltonismo-segura) */
+  --pct-elite: #0F766E;
+  --pct-elite-bg: #CCFBF1;
+  --pct-good: #0369A1;
+  --pct-good-bg: #E0F2FE;
+  --pct-mid: #64748B;
+  --pct-mid-bg: #F1F5F9;
+  --pct-low: #B45309;
+  --pct-low-bg: #FEF3C7;
+  --pct-poor: #B91C1C;
+  --pct-poor-bg: #FEE2E2;
 }
 
-@theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+* {
+  box-sizing: border-box;
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
-}
-
+html,
 body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  background: var(--bg-page);
+  color: var(--ink);
+  font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  -webkit-font-smoothing: antialiased;
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+.sheet-card {
+  background: var(--bg-sheet);
+  border: 1px solid var(--hair);
+  border-radius: 12px;
+  box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04);
+}
+
+.sticky-col {
+  position: sticky;
+  left: 0;
+  z-index: 10;
+  background: inherit;
+}
+
+thead .sticky-col {
+  background: var(--bg-subtle);
+  z-index: 20;
+}
+
+tbody tr {
+  background: #FFFFFF;
+}
+
+tbody tr:hover {
+  background: var(--bg-subtle);
+}
+
+@media print {
+  @page {
+    size: A4 portrait;
+    margin: 8mm;
+  }
+  * {
+    -webkit-print-color-adjust: exact !important;
+    print-color-adjust: exact !important;
+  }
+  html,
+  body {
+    background: #FFFFFF !important;
+    font-size: 9pt;
+    padding: 0 !important;
+    margin: 0 !important;
+  }
+  .no-print {
+    display: none !important;
+  }
+  .sheet-card {
+    border-color: #CBD5E1;
+    box-shadow: none !important;
+  }
+  h2,
+  h3 {
+    break-after: avoid;
+    page-break-after: avoid;
+  }
+  .avoid-break,
+  table,
+  tr,
+  figure,
+  svg {
+    break-inside: avoid;
+    page-break-inside: avoid;
+  }
+  .print-page-break {
+    break-before: page;
+    page-break-before: always;
+  }
 }
