@@ -222,6 +222,9 @@ describe('Monte Carlo Simulator (1,000 runs & strict no-leakage backtest)', () =
     expect(r1!.summary.homeWinPct).toBe(r2!.summary.homeWinPct);
     expect(r1!.realGame?.ptsLocal).toBe(76);
     expect(r1!.realGame?.ptsVisitante).toBe(96);
+    expect(r1!.homePlayers.length).toBe(8);
+    expect(r1!.awayPlayers.length).toBe(8);
+    expect(r1!.homePlayers[0].minProj).toBeGreaterThan(0);
   });
 
   it('simulates future scheduled game 2919707 (HEBRAICA Y MACABI vs PEÑAROL)', () => {
@@ -240,6 +243,9 @@ describe('Monte Carlo Simulator (1,000 runs & strict no-leakage backtest)', () =
     expect(res!.awayTeam).toBe('PEÑAROL');
     expect(res!.excludedGamesCount).toBe(0);
     expect(res!.realGame).toBeNull();
+    expect(res!.homePlayers.length).toBe(8);
+    expect(res!.awayPlayers.length).toBe(8);
+    expect(res!.homePlayers[0].ptsMean).toBeGreaterThan(0);
   });
 });
 

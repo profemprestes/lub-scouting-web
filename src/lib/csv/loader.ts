@@ -16,7 +16,7 @@ import type {
   ZoneBenchmark,
   ZoneProfile,
 } from '@/lib/types';
-import { toNumber } from '@/lib/analytics';
+import { parseMin, round, toNumber } from '@/lib/analytics';
 
 let cachedBundle: DatasetBundle | null = null;
 let cachedDir: string | null = null;
@@ -168,7 +168,7 @@ export function loadCsvDataset(customDir?: string): DatasetBundle {
     camiseta: r.Camiseta ?? '',
     posicion: r.Posicion ?? '',
     titular: toNumber(r.Titular) === 1,
-    min: toNumber(r.MIN),
+    min: round(parseMin(r.MIN), 2),
     pts: toNumber(r.PTS),
     fgm: toNumber(r.FGM),
     fga: toNumber(r.FGA),
