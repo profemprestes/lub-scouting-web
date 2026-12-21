@@ -46,10 +46,16 @@ export function SimulatorClient({ initialResult }: SimulatorClientProps) {
   });
 
   // Player histogram selection
+  const [playerTeamFilter, setPlayerTeamFilter] = useState<'all' | 'home' | 'away'>('all');
   const allPlayers = useMemo(
     () => [...result.homePlayers, ...result.awayPlayers],
     [result.homePlayers, result.awayPlayers]
   );
+  const visiblePlayers = useMemo(() => {
+    if (playerTeamFilter === 'home') return result.homePlayers;
+    if (playerTeamFilter === 'away') return result.awayPlayers;
+    return allPlayers;
+  }, [allPlayers, playerTeamFilter, result.awayPlayers, result.homePlayers]);
   const [selectedPlayer, setSelectedPlayer] = useState<PlayerSimSummary | null>(
     initialResult.homePlayers[0] ?? initialResult.awayPlayers[0] ?? null
   );
@@ -542,25 +548,77 @@ export function SimulatorClient({ initialResult }: SimulatorClientProps) {
       {tab === 'referentes' && (
         <div className="space-y-4 panel-reveal">
           {selectedPlayer && (
-            <div className="sheet-card p-4">
-              <div className="flex flex-wrap items-center justify-between gap-2">
+            <div className="sheet-card p-4 space-y-3">
+              <div className="flex flex-wrap items-start justify-between gap-2">
                 <div>
-                  <h2 className="text-xs font-bold uppercase tracking-wide text-[var(--ink)]">
-                    Distribución de Puntos (1.000 sims): {selectedPlayer.jugador}
+                  <h2 className="font-display text-xl font-extrabold text-[var(--ink)] leading-tight">
+                    {selectedPlayer.camiseta ? `#${selectedPlayer.camiseta} ` : ''}
+                    {selectedPlayer.jugador}
                   </h2>
                   <p className="text-[11px] text-[var(--mute)] tabular-nums">
-                    {selectedPlayer.equipo} · Media {selectedPlayer.ptsMean} · P10–P90: {selectedPlayer.ptsP10}–{selectedPlayer.ptsP90} pts
-                    {selectedPlayer.realPts !== undefined ? ` · Real: ${selectedPlayer.realPts} pts` : ''}
+                    {selectedPlayer.equipo} · {selectedPlayer.pjPrevios} PJ previos · {selectedPlayer.minProj.toFixed(1)} min proy. · Mediana {selectedPlayer.ptsMedian.toFixed(1)} pts · P10–P90: {selectedPlayer.ptsP10}–{selectedPlayer.ptsP90} · Mín–Máx: {selectedPlayer.ptsMin}–{selectedPlayer.ptsMax}
                   </p>
                 </div>
+                {result.realGame && selectedPlayer.realPts === undefined && (
+                  <span className="rounded bg-slate-100 px-2 py-0.5 text-[10px] font-semibold text-[var(--mute)]">
+                    Sin minutos en el partido real
+                  </span>
+                )}
               </div>
-              <svg viewBox="0 0 560 170" className="mt-2 w-full h-auto" role="img" aria-label="Histograma individual">
+
+              {/* Comparativa completa de los 6 valores simulados vs reales */}
+              <div className="grid grid-cols-2 gap-2 sm:grid-cols-3 lg:grid-cols-6 text-center tabular-nums">
+                {[
+                  { label: 'PTS', sim: selectedPlayer.ptsMean, real: selectedPlayer.realPts, lowerBetter: false },
+                  { label: 'REB', sim: selectedPlayer.rebMean, real: selectedPlayer.realReb, lowerBetter: false },
+                  { label: 'AST', sim: selectedPlayer.astMean, real: selectedPlayer.realAst, lowerBetter: false },
+                  { label: '3PM', sim: selectedPlayer.p3mMean, real: selectedPlayer.realP3m, lowerBetter: false },
+                  { label: 'TOV', sim: selectedPlayer.tovMean, real: selectedPlayer.realTov, lowerBetter: true },
+                  { label: 'EFF', sim: selectedPlayer.effMean, real: selectedPlayer.realEff, lowerBetter: false },
+                ].map((stat) => {
+                  const hasReal = stat.real !== undefined;
+                  const diff = hasReal ? stat.real! - stat.sim : 0;
+                  const isGood = hasReal ? (stat.lowerBetter ? diff <= 0 : diff >= 0) : false;
+                  return (
+                    <div
+                      key={stat.label}
+                      className="rounded-lg border border-[var(--hair)] bg-[var(--bg-subtle)] p-2.5"
+                    >
+                      <div className="text-[10px] font-bold uppercase text-[var(--mute)]">
+                        {stat.label}
+                      </div>
+                      <div className="mt-1 flex items-baseline justify-center gap-1.5">
+                        <span className="font-display text-2xl font-extrabold text-[var(--accent)] leading-none">
+                          {stat.sim.toFixed(1)}
+                        </span>
+                        {hasReal && (
+                          <span className="text-xs font-extrabold text-[var(--ink)]">
+                            / {stat.real}
+                          </span>
+                        )}
+                      </div>
+                      <div className="mt-0.5 text-[10px] text-[var(--mute)]">
+                        {hasReal ? (
+                          <span className={`font-bold ${isGood ? 'text-[#0F766E]' : 'text-[#B42318]'}`}>
+                            Real Δ {diff > 0 ? '+' : ''}
+                            {diff.toFixed(1)}
+                          </span>
+                        ) : (
+                          'Proyectado'
+                        )}
+                      </div>
+                    </div>
+                  );
+                })}
+              </div>
+
+              <svg viewBox="0 0 560 165" className="w-full h-auto" role="img" aria-label="Histograma individual de puntos">
                 {(() => {
                   const mx = Math.max(1, ...selectedPlayer.ptsHistogram.map((b) => b.count));
                   return selectedPlayer.ptsHistogram.map((b, i) => {
                     const x = 22 + i * 74;
-                    const barH = Math.max(3, (b.count / mx) * 115);
-                    const y = 138 - barH;
+                    const barH = Math.max(3, (b.count / mx) * 110);
+                    const y = 132 - barH;
                     const isReal =
                       selectedPlayer.realPts !== undefined &&
                       (b.start === 30
@@ -580,8 +638,8 @@ export function SimulatorClient({ initialResult }: SimulatorClientProps) {
                         <text x={x + 29} y={y - 4} textAnchor="middle" fontSize="9.5" fontWeight="700" fill="#0B1220">
                           {b.count}
                         </text>
-                        <text x={x + 29} y={154} textAnchor="middle" fontSize="9.5" fill={isReal ? '#0B1220' : '#5D6B82'} fontWeight={isReal ? '800' : '500'}>
-                          {b.bucket}
+                        <text x={x + 29} y={148} textAnchor="middle" fontSize="9.5" fill={isReal ? '#0B1220' : '#5D6B82'} fontWeight={isReal ? '800' : '500'}>
+                          {b.bucket}{isReal ? ' ★' : ''}
                         </text>
                       </g>
                     );
@@ -591,52 +649,151 @@ export function SimulatorClient({ initialResult }: SimulatorClientProps) {
             </div>
           )}
 
+          {/* Filtro por equipo */}
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <div className="inline-flex gap-1 rounded-lg border border-[var(--hair)] bg-white p-1">
+              {(
+                [
+                  ['all', `Todos (${allPlayers.length})`],
+                  ['home', result.homeTeam.split(' ')[0]],
+                  ['away', result.awayTeam.split(' ')[0]],
+                ] as Array<['all' | 'home' | 'away', string]>
+              ).map(([val, lbl]) => (
+                <button
+                  key={val}
+                  type="button"
+                  onClick={() => setPlayerTeamFilter(val)}
+                  className={`pressable rounded-md px-3 py-1.5 text-xs font-bold cursor-pointer ${
+                    playerTeamFilter === val
+                      ? 'bg-[var(--accent)] text-white'
+                      : 'text-[var(--ink-2)] hover:bg-[var(--bg-subtle)]'
+                  }`}
+                >
+                  {lbl}
+                </button>
+              ))}
+            </div>
+            <span className="text-[11px] text-[var(--mute)]">
+              {result.realGame ? 'Formato: Simulado / Real' : 'Toca un jugador para ver su distribución'}
+            </span>
+          </div>
+
           <div className="sheet-card overflow-hidden">
-            <div className="overflow-x-auto">
+            {/* Tarjetas móviles (< md) */}
+            <div className="divide-y divide-[var(--hair)] md:hidden">
+              {visiblePlayers.map((pl) => {
+                const isSel =
+                  selectedPlayer?.jugador === pl.jugador &&
+                  selectedPlayer?.equipo === pl.equipo;
+                return (
+                  <button
+                    key={`${pl.equipo}-${pl.jugador}`}
+                    type="button"
+                    onClick={() => setSelectedPlayer(pl)}
+                    className={`w-full p-3.5 text-left text-xs tabular-nums cursor-pointer ${
+                      isSel ? 'bg-[var(--accent-soft)]' : ''
+                    }`}
+                  >
+                    <div className="flex items-center justify-between gap-2">
+                      <div className="font-extrabold text-[var(--ink)]">
+                        {pl.camiseta ? `#${pl.camiseta} ` : ''}{pl.jugador}
+                      </div>
+                      <span className="text-[10px] font-semibold text-[var(--mute)]">
+                        {pl.equipo} · {pl.ptsP10}–{pl.ptsP90} pts
+                      </span>
+                    </div>
+                    <div className="mt-2 grid grid-cols-3 gap-1.5 text-center">
+                      {[
+                        { l: 'PTS', s: pl.ptsMean, r: pl.realPts },
+                        { l: 'REB', s: pl.rebMean, r: pl.realReb },
+                        { l: 'AST', s: pl.astMean, r: pl.realAst },
+                        { l: '3PM', s: pl.p3mMean, r: pl.realP3m },
+                        { l: 'TOV', s: pl.tovMean, r: pl.realTov },
+                        { l: 'EFF', s: pl.effMean, r: pl.realEff },
+                      ].map((m) => (
+                        <div key={m.l} className="rounded bg-[var(--bg-subtle)] px-1.5 py-1">
+                          <div className="text-[9px] font-bold uppercase text-[var(--mute)]">{m.l}</div>
+                          <div className="font-bold text-[var(--ink)]">
+                            <span className="text-[var(--accent)]">{m.s.toFixed(1)}</span>
+                            {result.realGame && (
+                              <span className="text-[var(--mute)]"> / {m.r ?? '—'}</span>
+                            )}
+                          </div>
+                        </div>
+                      ))}
+                    </div>
+                  </button>
+                );
+              })}
+            </div>
+
+            {/* Tabla completa tablet/desktop (md+) */}
+            <div className="hidden md:block overflow-x-auto">
               <table className="w-full border-collapse text-xs tabular-nums">
                 <thead className="bg-[var(--bg-subtle)] text-[10px] font-bold uppercase text-[var(--mute)]">
                   <tr className="border-b border-[var(--hair)]">
-                    <th className="sticky-col px-3 py-2 text-left">Jugador (clic p/ gráfico)</th>
+                    <th className="sticky-col px-3 py-2 text-left">Jugador</th>
                     <th className="px-2 py-2 text-left">Equipo</th>
-                    <th className="px-2 py-2 text-right">PTS</th>
+                    <th className="px-2 py-2 text-right">PTS {result.realGame ? '(S/R)' : ''}</th>
                     <th className="px-2 py-2 text-right">P10–P90</th>
-                    <th className="px-2 py-2 text-right">REB</th>
-                    <th className="px-2 py-2 text-right">AST</th>
-                    <th className="px-2 py-2 text-right">3PM</th>
-                    <th className="px-2 py-2 text-right">EFF</th>
-                    {result.realGame && <th className="px-3 py-2 text-right">Real PTS</th>}
+                    <th className="px-2 py-2 text-right">REB {result.realGame ? '(S/R)' : ''}</th>
+                    <th className="px-2 py-2 text-right">AST {result.realGame ? '(S/R)' : ''}</th>
+                    <th className="px-2 py-2 text-right">3PM {result.realGame ? '(S/R)' : ''}</th>
+                    <th className="px-2 py-2 text-right">TOV {result.realGame ? '(S/R)' : ''}</th>
+                    <th className="px-3 py-2 text-right">EFF {result.realGame ? '(S/R)' : ''}</th>
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-[var(--hair)]">
-                  {allPlayers.map((pl) => (
-                    <tr
-                      key={`${pl.equipo}-${pl.jugador}`}
-                      onClick={() => setSelectedPlayer(pl)}
-                      className={`cursor-pointer ${
-                        selectedPlayer?.jugador === pl.jugador ? 'bg-[var(--accent-soft)]' : ''
-                      }`}
-                    >
-                      <td className="sticky-col px-3 py-2 font-semibold text-[var(--ink)] whitespace-nowrap">
-                        {pl.camiseta ? `#${pl.camiseta} ` : ''}{pl.jugador}
-                      </td>
-                      <td className="px-2 py-2 text-[var(--mute)]">{pl.equipo}</td>
-                      <td className="px-2 py-2 text-right font-extrabold text-[var(--accent)]">
-                        {pl.ptsMean.toFixed(1)}
-                      </td>
-                      <td className="px-2 py-2 text-right text-[var(--mute)]">
-                        {pl.ptsP10}–{pl.ptsP90}
-                      </td>
-                      <td className="px-2 py-2 text-right">{pl.rebMean.toFixed(1)}</td>
-                      <td className="px-2 py-2 text-right">{pl.astMean.toFixed(1)}</td>
-                      <td className="px-2 py-2 text-right">{pl.p3mMean.toFixed(1)}</td>
-                      <td className="px-2 py-2 text-right">{pl.effMean.toFixed(1)}</td>
-                      {result.realGame && (
-                        <td className="px-3 py-2 text-right font-bold text-[var(--ink)]">
-                          {pl.realPts ?? '—'}
+                  {visiblePlayers.map((pl) => {
+                    const isSel =
+                      selectedPlayer?.jugador === pl.jugador &&
+                      selectedPlayer?.equipo === pl.equipo;
+                    const renderCell = (sim: number, real?: number, bold = false) => (
+                      <div className="leading-tight">
+                        <span className={bold ? 'font-extrabold text-[var(--accent)]' : 'font-semibold text-[var(--ink-2)]'}>
+                          {sim.toFixed(1)}
+                        </span>
+                        {result.realGame && (
+                          <span className={`ml-1 ${bold ? 'font-extrabold text-[var(--ink)]' : 'font-bold text-[var(--ink)]'}`}>
+                            / {real ?? '—'}
+                          </span>
+                        )}
+                      </div>
+                    );
+                    return (
+                      <tr
+                        key={`${pl.equipo}-${pl.jugador}`}
+                        onClick={() => setSelectedPlayer(pl)}
+                        className={`cursor-pointer ${isSel ? 'bg-[var(--accent-soft)]' : ''}`}
+                      >
+                        <td className="sticky-col px-3 py-2 font-semibold text-[var(--ink)] whitespace-nowrap">
+                          {pl.camiseta ? `#${pl.camiseta} ` : ''}{pl.jugador}
                         </td>
-                      )}
-                    </tr>
-                  ))}
+                        <td className="px-2 py-2 text-[var(--mute)] whitespace-nowrap">{pl.equipo}</td>
+                        <td className="px-2 py-2 text-right whitespace-nowrap">
+                          {renderCell(pl.ptsMean, pl.realPts, true)}
+                        </td>
+                        <td className="px-2 py-2 text-right text-[var(--mute)] whitespace-nowrap">
+                          {pl.ptsP10}–{pl.ptsP90}
+                        </td>
+                        <td className="px-2 py-2 text-right whitespace-nowrap">
+                          {renderCell(pl.rebMean, pl.realReb)}
+                        </td>
+                        <td className="px-2 py-2 text-right whitespace-nowrap">
+                          {renderCell(pl.astMean, pl.realAst)}
+                        </td>
+                        <td className="px-2 py-2 text-right whitespace-nowrap">
+                          {renderCell(pl.p3mMean, pl.realP3m)}
+                        </td>
+                        <td className="px-2 py-2 text-right whitespace-nowrap">
+                          {renderCell(pl.tovMean, pl.realTov)}
+                        </td>
+                        <td className="px-3 py-2 text-right whitespace-nowrap">
+                          {renderCell(pl.effMean, pl.realEff, true)}
+                        </td>
+                      </tr>
+                    );
+                  })}
                 </tbody>
               </table>
             </div>
