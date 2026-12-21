@@ -367,8 +367,33 @@ export function loadCsvDataset(customDir?: string): DatasetBundle {
     difFgVsLub: toNumber(r['Dif_FG%_vs_LUB']),
   }));
 
+  // Load optional schedule master CSV (partidos_lub_26_27.csv) from parent folder
+  const schedulePath = path.resolve(dir, '..', 'partidos_lub_26_27.csv');
+  const scheduleGames = fs.existsSync(schedulePath)
+    ? (
+        parse(fs.readFileSync(schedulePath, 'utf8'), {
+          columns: true,
+          skip_empty_lines: true,
+          bom: true,
+          trim: true,
+          cast: false,
+        }) as Record<string, string>[]
+      ).map((r) => ({
+        id: toNumber(r.ID_Partido),
+        fecha: r.Fecha ?? '',
+        fase: r.Fase ?? '',
+        local: r.Local ?? '',
+        visitante: r.Visitante ?? '',
+        resultadoOHora: r.Resultado_o_Hora ?? '',
+        estado: r.Estado ?? '',
+        sede: r.Sede ?? '',
+        urlPartido: r.URL_Partido ?? '',
+      }))
+    : [];
+
   cachedBundle = {
     partidos,
+    scheduleGames,
     equiposPorPartido,
     boxscoreJugadores,
     shotChartZonas,

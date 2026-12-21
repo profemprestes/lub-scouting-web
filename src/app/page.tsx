@@ -3,6 +3,7 @@ import { getScoutingRepository } from '@/lib/data/repository';
 import { QuickMatchupSelector } from '@/components/scouting/QuickMatchupSelector';
 import { InstantSearch } from '@/components/scouting/InstantSearch';
 import { ArchetypeBadge } from '@/components/scouting/ArchetypeBadge';
+import { OrtgDrtgScatterSvg } from '@/components/scouting/OrtgDrtgScatterSvg';
 
 export const dynamic = 'force-dynamic';
 
@@ -379,6 +380,80 @@ export default async function HomePage() {
           </div>
         </div>
       </section>
+
+      {/* Mapa de Eficiencia ORtg vs DRtg + Benchmark 5 Zonas */}
+      <section className="grid gap-4 lg:grid-cols-3">
+        <div className="lg:col-span-2">
+          <OrtgDrtgScatterSvg teams={data.standings} />
+        </div>
+
+        <div className="sheet-card p-4 space-y-2.5">
+          <div>
+            <h2 className="text-xs font-bold uppercase tracking-wide text-[var(--ink)]">
+              Benchmark 5 Zonas FIBA (LUB)
+            </h2>
+            <p className="text-[11px] text-[var(--mute)]">
+              Referencia de liga por frecuencia, acierto y puntos por tiro
+            </p>
+          </div>
+          <div className="space-y-2">
+            {data.zonasLigaBenchmark.map((z) => (
+              <div
+                key={z.zona}
+                className="flex items-center justify-between gap-2 rounded-lg border border-[var(--hair)] bg-[var(--bg-subtle)] px-3 py-2 text-xs tabular-nums"
+              >
+                <div className="min-w-0">
+                  <div className="truncate font-semibold text-[var(--ink)]">{z.zona}</div>
+                  <div className="text-[10px] text-[var(--mute)]">
+                    {z.intentos.toLocaleString('es-UY')} int. · {z.frecLigaPct.toFixed(1)}% frec.
+                  </div>
+                </div>
+                <div className="text-right shrink-0">
+                  <div className="font-extrabold text-[var(--accent)]">{z.fgLigaPct.toFixed(1)}%</div>
+                  <div className="text-[10px] text-[var(--mute)]">{z.ppsLiga.toFixed(2)} PPS</div>
+                </div>
+              </div>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      {/* Próximos Partidos -> Acceso directo al Simulador Monte Carlo */}
+      {data.upcomingGames.length > 0 && (
+        <section className="space-y-2.5">
+          <div className="flex items-center justify-between">
+            <h2 className="text-sm font-bold uppercase tracking-wide text-[var(--ink)]">
+              Próximos Partidos · Simulador Monte Carlo
+            </h2>
+            <Link
+              href="/simulador"
+              className="text-xs font-bold text-[var(--accent)] hover:underline"
+            >
+              Ver todos y Backtest →
+            </Link>
+          </div>
+          <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+            {data.upcomingGames.map((g) => (
+              <Link
+                key={g.id}
+                href={`/simulador/${g.id}`}
+                className="sheet-card pressable block p-4 border-t-2 border-t-[#0F766E]"
+              >
+                <div className="flex items-center justify-between text-[11px] font-semibold text-[var(--mute)]">
+                  <span>{g.fecha} · {g.resultadoOHora}</span>
+                  <span className="rounded bg-[#CCFBF1] px-1.5 py-0.5 text-[10px] font-bold text-[#0F766E]">
+                    Simular
+                  </span>
+                </div>
+                <div className="mt-1.5 font-display text-xl font-extrabold text-[var(--ink)] leading-tight">
+                  {g.local} <span className="text-sm text-[var(--mute)]">vs</span> {g.visitante}
+                </div>
+                <div className="mt-1 text-[11px] text-[var(--mute)]">{g.sede}</div>
+              </Link>
+            ))}
+          </div>
+        </section>
+      )}
     </div>
   );
 }

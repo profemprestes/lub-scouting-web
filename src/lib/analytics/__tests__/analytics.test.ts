@@ -193,3 +193,53 @@ describe('LUB 26/27 Analytics Engine (Golden Fixtures)', () => {
     }
   });
 });
+
+import { runMonteCarloSimulation } from '@/lib/analytics/simulator';
+import { loadCsvDataset } from '@/lib/csv/loader';
+
+describe('Monte Carlo Simulator (1,000 runs & strict no-leakage backtest)', () => {
+  it('is deterministic with fixed seed and runs strict no-leakage backtest on 2919731', () => {
+    const csvDir = path.join(process.cwd(), 'docs/referencia/datos/salida_fubb');
+    if (!fs.existsSync(csvDir)) return;
+    const bundle = loadCsvDataset(csvDir);
+
+    const r1 = runMonteCarloSimulation(bundle, {
+      gameId: 2919731,
+      seed: 4242,
+      iterations: 1000,
+    });
+    const r2 = runMonteCarloSimulation(bundle, {
+      gameId: 2919731,
+      seed: 4242,
+      iterations: 1000,
+    });
+    expect(r1).not.toBeNull();
+    expect(r2).not.toBeNull();
+    expect(r1!.mode).toBe('backtest');
+    expect(r1!.excludedGamesCount).toBeGreaterThan(0);
+    expect(r1!.runs.length).toBe(1000);
+    expect(r1!.summary.homeMeanPts).toBe(r2!.summary.homeMeanPts);
+    expect(r1!.summary.homeWinPct).toBe(r2!.summary.homeWinPct);
+    expect(r1!.realGame?.ptsLocal).toBe(76);
+    expect(r1!.realGame?.ptsVisitante).toBe(96);
+  });
+
+  it('simulates future scheduled game 2919707 (HEBRAICA Y MACABI vs PEÑAROL)', () => {
+    const csvDir = path.join(process.cwd(), 'docs/referencia/datos/salida_fubb');
+    if (!fs.existsSync(csvDir)) return;
+    const bundle = loadCsvDataset(csvDir);
+
+    const res = runMonteCarloSimulation(bundle, {
+      gameId: 2919707,
+      seed: 99,
+      iterations: 1000,
+    });
+    expect(res).not.toBeNull();
+    expect(res!.mode).toBe('future');
+    expect(res!.homeTeam).toBe('HEBRAICA Y MACABI');
+    expect(res!.awayTeam).toBe('PEÑAROL');
+    expect(res!.excludedGamesCount).toBe(0);
+    expect(res!.realGame).toBeNull();
+  });
+});
+

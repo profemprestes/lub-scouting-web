@@ -45,6 +45,17 @@ const NAV_ITEMS = [
     ),
   },
   {
+    href: '/simulador',
+    label: 'Simular',
+    match: (p: string) => p.startsWith('/simulador'),
+    icon: (
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+        <path d="M3 3v18h18" />
+        <path d="m19 9-5 5-4-4-3 3" />
+      </svg>
+    ),
+  },
+  {
     href: '/admin',
     label: 'Admin',
     match: (p: string) => p.startsWith('/admin'),
@@ -88,7 +99,7 @@ export function BottomNav() {
       aria-label="Navegación principal móvil"
       className="no-print fixed bottom-0 left-0 right-0 z-40 border-t border-[var(--hair)] bg-white/95 backdrop-blur-md md:hidden pb-[env(safe-area-inset-bottom)]"
     >
-      <div className="grid grid-cols-4">
+      <div className="grid grid-cols-5">
         {NAV_ITEMS.map((item) => {
           const active = item.match(pathname);
           return (

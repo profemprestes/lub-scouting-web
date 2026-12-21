@@ -473,6 +473,10 @@ export function buildHomeOverview(bundle: DatasetBundle) {
     topShotMaking,
     topOnOff,
     searchItems,
+    zonasLigaBenchmark: bundle.zonasLigaBenchmark,
+    upcomingGames: (bundle.scheduleGames ?? [])
+      .filter((g) => g.estado !== 'Finalizado')
+      .slice(0, 3),
   };
 }
 

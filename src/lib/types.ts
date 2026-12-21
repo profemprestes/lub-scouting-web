@@ -353,8 +353,21 @@ export interface ArchetypeResult {
   validSample: boolean;
 }
 
+export interface ScheduledGame {
+  id: number;
+  fecha: string;
+  fase: string;
+  local: string;
+  visitante: string;
+  resultadoOHora: string;
+  estado: 'Finalizado' | 'Programado' | string;
+  sede: string;
+  urlPartido: string;
+}
+
 export interface DatasetBundle {
   partidos: GameRecord[];
+  scheduleGames?: ScheduledGame[];
   equiposPorPartido: TeamGameStat[];
   boxscoreJugadores: PlayerGameStat[];
   shotChartZonas: ShotRecord[];
