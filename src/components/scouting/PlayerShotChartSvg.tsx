@@ -75,6 +75,11 @@ export function PlayerShotChartSvg({ shots, games }: PlayerShotChartSvgProps) {
         role="img"
         aria-label="Mapa de tiros en media cancha FIBA"
       >
+        <defs>
+          <clipPath id="half-court-clip">
+            <rect x={cx0} y={cy0} width={cw} height={ch} />
+          </clipPath>
+        </defs>
         <rect
           x={cx0}
           y={cy0}
@@ -84,13 +89,26 @@ export function PlayerShotChartSvg({ shots, games }: PlayerShotChartSvgProps) {
           stroke="#94A3B8"
           strokeWidth="1.4"
         />
+        <g clipPath="url(#half-court-clip)">
+          <image
+            href="/media_cancha.webp"
+            x={cx0 - 14}
+            y={cy0 - 18}
+            width={cw + 28}
+            height={ch + 36}
+            preserveAspectRatio="xMidYMid slice"
+            opacity="0.28"
+            transform={`translate(0, ${2 * cy0 + ch}) scale(1, -1)`}
+          />
+        </g>
         <rect
           x={px1}
           y={pyt}
           width={px2 - px1}
           height={baseY - pyt}
-          fill="#EEF2F7"
-          stroke="#94A3B8"
+          fill="#FFFFFF"
+          fillOpacity="0.28"
+          stroke="#475569"
           strokeWidth="1.2"
         />
         <path
