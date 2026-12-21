@@ -17,16 +17,13 @@ export default async function HomePage() {
   return (
     <div className="space-y-5">
       {/* Header Ejecutivo */}
-      <section className="sheet-card p-4 sm:p-5">
+      <section className="hero-surface p-4 sm:p-6">
         <div className="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
           <div>
-            <div className="inline-flex items-center gap-2 rounded-full bg-[var(--accent-soft)] px-2.5 py-0.5 text-[11px] font-bold uppercase tracking-wide text-[var(--accent)]">
-              Temporada 2026/2027
-            </div>
-            <h1 className="mt-2 text-xl font-extrabold tracking-tight text-[var(--ink)] sm:text-3xl">
-              Panorama LUB · Scouting Colectivo e Individual
+            <h1 className="font-display text-3xl font-extrabold tracking-tight text-[var(--ink)] sm:text-4xl leading-none">
+              Panorama LUB 2026/2027
             </h1>
-            <p className="mt-1 text-xs sm:text-sm text-[var(--mute)] tabular-nums">
+            <p className="mt-1.5 text-xs sm:text-sm text-[var(--mute)] tabular-nums">
               {data.totalGames} partidos analizados · {data.totalShots.toLocaleString('es-UY')} tiros zonificados · {data.totalPbp.toLocaleString('es-UY')} eventos jugada a jugada
             </p>
           </div>
@@ -36,8 +33,8 @@ export default async function HomePage() {
         </div>
 
         <div className="mt-4 border-t border-[var(--hair)] pt-4">
-          <div className="mb-2 text-xs font-bold uppercase tracking-wide text-[var(--mute)]">
-            Matchup Pre-Partido rápido
+          <div className="mb-2 text-xs font-semibold text-[var(--ink-2)]">
+            Matchup pre-partido
           </div>
           <QuickMatchupSelector teams={teamOptions} />
         </div>

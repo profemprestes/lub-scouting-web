@@ -27,7 +27,7 @@ export default async function PlayerCardPage({
   return (
     <div className="space-y-4">
       {/* Header Jugador */}
-      <section className="sheet-card avoid-break p-5">
+      <section className="hero-surface avoid-break p-5">
         <div className="flex flex-wrap items-start justify-between gap-4">
           <div>
             <div className="no-print mb-1.5 flex items-center gap-3 text-xs text-[var(--mute)]">
@@ -35,23 +35,23 @@ export default async function PlayerCardPage({
                 href={`/equipos/${d.teamSlug}`}
                 className="hover:text-[var(--accent)] hover:underline"
               >
-                ← Volver a {p.equipo}
+                ← {p.equipo}
               </Link>
               <span>·</span>
               <Link
                 href="/jugadores"
                 className="hover:text-[var(--accent)] hover:underline"
               >
-                Ver todos los jugadores
+                Todos los jugadores
               </Link>
             </div>
             <div className="flex flex-wrap items-center gap-2.5">
               {p.camiseta && (
-                <span className="rounded bg-[var(--accent)] px-2 py-0.5 text-lg font-extrabold text-white tabular-nums">
+                <span className="font-display rounded-lg bg-[var(--accent)] px-2.5 py-0.5 text-2xl font-extrabold leading-none text-white tabular-nums">
                   #{p.camiseta}
                 </span>
               )}
-              <h1 className="text-2xl font-extrabold tracking-tight text-[var(--ink)] sm:text-3xl">
+              <h1 className="font-display text-3xl font-extrabold tracking-tight text-[var(--ink)] sm:text-4xl leading-none">
                 {p.jugador}
               </h1>
               <ArchetypeBadge archetype={p.archetype} />

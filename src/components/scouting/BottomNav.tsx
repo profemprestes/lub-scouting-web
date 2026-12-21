@@ -59,14 +59,15 @@ const NAV_ITEMS = [
 export function TopNavLinks() {
   const pathname = usePathname();
   return (
-    <nav className="hidden md:flex items-center gap-1.5 text-sm font-medium">
+    <nav aria-label="Navegación principal" className="hidden md:flex items-center gap-1 text-sm font-medium">
       {NAV_ITEMS.map((item) => {
         const active = item.match(pathname);
         return (
           <Link
             key={item.href}
             href={item.href}
-            className={`rounded-lg px-3 py-2 transition-colors ${
+            aria-current={active ? 'page' : undefined}
+            className={`pressable rounded-lg px-3 py-2 ${
               active
                 ? 'bg-[var(--accent-soft)] text-[var(--accent)] font-bold'
                 : 'text-[var(--ink-2)] hover:bg-[var(--bg-page)] hover:text-[var(--accent)]'
@@ -94,14 +95,13 @@ export function BottomNav() {
             <Link
               key={item.href}
               href={item.href}
-              className={`flex min-h-[56px] flex-col items-center justify-center gap-0.5 text-[11px] font-semibold transition-colors ${
-                active
-                  ? 'text-[var(--accent)]'
-                  : 'text-[var(--mute)] active:bg-[var(--bg-page)]'
+              aria-current={active ? 'page' : undefined}
+              className={`pressable flex min-h-[56px] flex-col items-center justify-center gap-0.5 text-[11px] font-semibold ${
+                active ? 'text-[var(--accent)]' : 'text-[var(--mute)]'
               }`}
             >
               <span
-                className={`flex h-7 w-11 items-center justify-center rounded-full transition-colors ${
+                className={`flex h-7 w-11 items-center justify-center rounded-full ${
                   active ? 'bg-[var(--accent-soft)]' : ''
                 }`}
               >

@@ -114,13 +114,13 @@ export default async function MatchupPage({
   return (
     <div className="space-y-4">
       {/* Header Matchup */}
-      <section className="sheet-card avoid-break p-5">
+      <section className="hero-surface avoid-break p-5">
         <div className="flex flex-wrap items-start justify-between gap-3">
           <div>
-            <div className="text-[11px] font-bold uppercase tracking-wider text-[var(--mute)]">
-              Dossier Pre-Partido · Ritmo esperado {matchup.expectedPace.toFixed(1)} pos.
+            <div className="text-xs font-semibold text-[var(--mute)]">
+              Dossier pre-partido · Ritmo esperado {matchup.expectedPace.toFixed(1)} posesiones
             </div>
-            <h1 className="mt-1 text-2xl font-extrabold tracking-tight sm:text-3xl">
+            <h1 className="font-display mt-1 text-3xl font-extrabold tracking-tight sm:text-4xl leading-none">
               <Link
                 href={`/equipos/${teamA.slug}`}
                 className="text-[var(--accent)] hover:underline"

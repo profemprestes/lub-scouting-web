@@ -65,9 +65,9 @@ export function QuickMatchupSelector({
       </div>
       <button
         type="submit"
-        className="min-h-[44px] w-full sm:w-auto rounded-lg bg-[var(--accent)] px-5 py-2 text-sm font-bold text-white shadow-xs hover:opacity-95 active:scale-[0.99] transition cursor-pointer"
+        className="pressable min-h-[44px] w-full sm:w-auto rounded-lg bg-[var(--accent)] px-5 py-2 text-sm font-bold text-white shadow-xs hover:opacity-95 cursor-pointer"
       >
-        Analizar Matchup
+        Analizar matchup
       </button>
     </form>
   );

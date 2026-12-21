@@ -12,7 +12,7 @@ export const metadata: Metadata = {
 export const viewport: Viewport = {
   width: 'device-width',
   initialScale: 1,
-  themeColor: '#0F3578',
+  themeColor: '#0E3A8A',
 };
 
 export default function RootLayout({
@@ -23,18 +23,28 @@ export default function RootLayout({
   return (
     <html lang="es">
       <body className="min-h-screen bg-[var(--bg-page)] text-[var(--ink)]">
-        <header className="no-print sticky top-0 z-30 border-b border-[var(--hair)] bg-white/95 backdrop-blur-md">
+        <a href="#main-content" className="skip-link">
+          Ir al contenido principal
+        </a>
+
+        <header
+          style={{ viewTransitionName: 'persistent-nav' }}
+          className="no-print sticky top-0 z-30 border-b border-[var(--hair)] bg-white/95 backdrop-blur-md"
+        >
           <div className="mx-auto flex max-w-7xl items-center justify-between gap-4 px-4 py-2.5 sm:px-6">
-            <Link href="/" className="flex items-center gap-2.5 group min-h-[40px]">
-              <span className="flex h-9 w-9 items-center justify-center rounded-lg bg-[var(--accent)] text-xs font-extrabold tracking-tight text-white shadow-xs">
+            <Link
+              href="/"
+              className="pressable flex min-h-[40px] items-center gap-2.5 group rounded-lg pr-1"
+            >
+              <span className="font-display flex h-9 w-10 items-center justify-center rounded-lg bg-[var(--accent)] text-lg font-extrabold tracking-wide text-white shadow-xs">
                 LUB
               </span>
               <div className="leading-tight">
-                <div className="text-sm font-extrabold tracking-tight text-[var(--ink)] group-hover:text-[var(--accent)]">
-                  LUB 26/27 Scouting
+                <div className="font-display text-lg font-extrabold tracking-tight text-[var(--ink)] group-hover:text-[var(--accent)] leading-none">
+                  RUMBO BASKET
                 </div>
-                <div className="text-[11px] font-medium text-[var(--mute)]">
-                  Liga Uruguaya de Básquetbol
+                <div className="mt-0.5 text-[11px] font-medium text-[var(--mute)]">
+                  Scouting LUB 26/27
                 </div>
               </div>
             </Link>
@@ -43,7 +53,10 @@ export default function RootLayout({
           </div>
         </header>
 
-        <main className="mx-auto max-w-7xl px-3 pt-4 pb-24 sm:px-6 md:pb-8 print:max-w-none print:p-0">
+        <main
+          id="main-content"
+          className="mx-auto max-w-7xl px-3 pt-4 pb-24 sm:px-6 md:pb-8 print:max-w-none print:p-0"
+        >
           {children}
         </main>
 

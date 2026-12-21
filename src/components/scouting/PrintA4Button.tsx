@@ -5,7 +5,7 @@ export function PrintA4Button({ label = 'Imprimir A4' }: { label?: string }) {
     <button
       type="button"
       onClick={() => window.print()}
-      className="no-print inline-flex items-center gap-1.5 rounded-md border border-[var(--hair)] bg-white px-3 py-1.5 text-xs font-semibold text-[var(--ink-2)] hover:border-[var(--accent)] hover:text-[var(--accent)] cursor-pointer"
+      className="no-print pressable hover-accent inline-flex min-h-[40px] items-center gap-1.5 rounded-lg border border-[var(--hair)] bg-white px-3.5 py-2 text-xs font-semibold text-[var(--ink-2)] cursor-pointer"
     >
       <svg
         width="14"

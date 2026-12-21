@@ -28,15 +28,15 @@ export default async function TeamScoutingPage({
   return (
     <div className="space-y-5">
       {/* Header Táctico */}
-      <section className="sheet-card avoid-break p-5">
+      <section className="hero-surface avoid-break p-5">
         <div className="flex flex-wrap items-start justify-between gap-4">
           <div>
             <div className="no-print mb-1.5 flex items-center gap-2 text-xs text-[var(--mute)]">
               <Link href="/" className="hover:text-[var(--accent)] hover:underline">
-                ← Volver a Posiciones
+                ← Posiciones
               </Link>
             </div>
-            <h1 className="text-2xl font-extrabold tracking-tight text-[var(--ink)] sm:text-3xl">
+            <h1 className="font-display text-3xl font-extrabold tracking-tight text-[var(--ink)] sm:text-4xl leading-none">
               {d.equipo}
             </h1>
             <div className="mt-1 flex flex-wrap items-center gap-2 text-xs font-medium text-[var(--ink-2)] tabular-nums">
