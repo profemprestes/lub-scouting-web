@@ -56,9 +56,20 @@ const NAV_ITEMS = [
     ),
   },
   {
+    href: '/campeonato',
+    label: 'Torneo',
+    match: (p: string) => p.startsWith('/campeonato'),
+    icon: (
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+        <path d="M12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2z" />
+      </svg>
+    ),
+  },
+  {
     href: '/admin',
     label: 'Admin',
     match: (p: string) => p.startsWith('/admin'),
+    desktopOnly: true,
     icon: (
       <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
         <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10" />
@@ -94,13 +105,14 @@ export function TopNavLinks() {
 
 export function BottomNav() {
   const pathname = usePathname();
+  const mobileItems = NAV_ITEMS.filter((i) => !('desktopOnly' in i && i.desktopOnly));
   return (
     <nav
       aria-label="Navegación principal móvil"
       className="no-print fixed bottom-0 left-0 right-0 z-40 border-t border-[var(--hair)] bg-white/95 backdrop-blur-md md:hidden pb-[env(safe-area-inset-bottom)]"
     >
       <div className="grid grid-cols-5">
-        {NAV_ITEMS.map((item) => {
+        {mobileItems.map((item) => {
           const active = item.match(pathname);
           return (
             <Link
