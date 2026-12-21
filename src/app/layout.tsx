@@ -4,9 +4,24 @@ import { BottomNav, TopNavLinks } from '@/components/scouting/BottomNav';
 import './globals.css';
 
 export const metadata: Metadata = {
-  title: 'LUB 26/27 · Centro de Scouting',
+  metadataBase: new URL('https://rumbo-basket.cloud.run'),
+  title: 'Rumbo Basket · Scouting LUB 26/27',
   description:
-    'Scouting colectivo, matchup pre-partido y análisis individual de la Liga Uruguaya de Básquetbol 2026/2027.',
+    'Scouting colectivo, matchup pre-partido, análisis individual y simulación Monte Carlo de la Liga Uruguaya de Básquetbol 2026/2027.',
+  openGraph: {
+    title: 'Rumbo Basket · Scouting LUB 26/27',
+    description:
+      'Analítica avanzada, comparador pre-partido y simulador Monte Carlo de la Liga Uruguaya de Básquetbol.',
+    siteName: 'Rumbo Basket',
+    locale: 'es_UY',
+    type: 'website',
+  },
+  twitter: {
+    card: 'summary_large_image',
+    title: 'Rumbo Basket · Scouting LUB 26/27',
+    description:
+      'Analítica avanzada, comparador pre-partido y simulador Monte Carlo de la Liga Uruguaya de Básquetbol.',
+  },
 };
 
 export const viewport: Viewport = {
@@ -36,9 +51,13 @@ export default function RootLayout({
               href="/"
               className="pressable flex min-h-[40px] items-center gap-2.5 group rounded-lg pr-1"
             >
-              <span className="font-display flex h-9 w-10 items-center justify-center rounded-lg bg-[var(--accent)] text-lg font-extrabold tracking-wide text-white shadow-xs">
-                LUB
-              </span>
+              <img
+                src="/logo-mark.png"
+                alt="Rumbo Basket"
+                width={38}
+                height={38}
+                className="h-9 w-9 rounded-lg shadow-xs ring-1 ring-black/5"
+              />
               <div className="leading-tight">
                 <div className="font-display text-lg font-extrabold tracking-tight text-[var(--ink)] group-hover:text-[var(--accent)] leading-none">
                   RUMBO BASKET
